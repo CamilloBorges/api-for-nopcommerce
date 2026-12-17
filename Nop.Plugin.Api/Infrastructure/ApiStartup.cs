@@ -299,15 +299,15 @@ namespace Nop.Plugin.Api.Infrastructure
             var rewriteOptions = new RewriteOptions().AddRewrite("^api/token(/check)?$", "/token$1", true);
             app.UseRewriter(rewriteOptions);
 
-            app.UseCors(x => x
+            // Bomgado: o CORS liberado vale só para /api (antes valia para a loja inteira, admin incluído).
+            app.MapWhen(context => context.Request.Path.StartsWithSegments(new PathString("/api")),
+              a =>
+              {
+                  a.UseCors(x => x
                      .AllowAnyOrigin()
                      .AllowAnyMethod()
                      .AllowAnyHeader());
 
-
-            app.MapWhen(context => context.Request.Path.StartsWithSegments(new PathString("/api")),
-              a =>
-              {
                   if (environment.IsDevelopment())
                   {
                       a.UseDeveloperExceptionPage();

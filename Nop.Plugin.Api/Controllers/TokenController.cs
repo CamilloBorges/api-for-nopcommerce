@@ -70,6 +70,10 @@ namespace Nop.Plugin.Api.Controllers
 
             if (model.Guest)
             {
+                // Bomgado: token de visitante desligado. Ele criaria um cliente anônimo no papel "Api Users".
+                if (!_apiSettings.AllowGuestTokens)
+                    return StatusCode((int)HttpStatusCode.Forbidden, "Guest tokens are disabled.");
+
                 newCustomer = await _customerService.InsertGuestCustomerAsync();
 
                 if (!await _customerService.IsInCustomerRoleAsync(newCustomer, Constants.Roles.ApiRoleSystemName))
